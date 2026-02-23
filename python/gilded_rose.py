@@ -77,11 +77,20 @@ class BackstagePass(StandardItem):
             self.item.quality = self.item.quality - self.item.quality
 
 
+class Sulfuras(StandardItem):
+    def __init__(self, item):
+        super().__init__(item)
+
+    def update(self):
+        pass
+
 def create_item(item):
     if item.name == AGED_BRIE:
         return AgedBrie(item)
     if item.name == BACKSTAGE_PASS:
         return BackstagePass(item)
+    if item.name == SULFURAS:
+        return Sulfuras(item)
     return StandardItem(item)
 
 
