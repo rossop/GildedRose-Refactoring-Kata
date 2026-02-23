@@ -3,40 +3,57 @@ AGED_BRIE : str = "Aged Brie"
 BACKSTAGE_PASS : str = "Backstage passes to a TAFKAL80ETC concert"
 SULFURAS : str = "Sulfuras, Hand of Ragnaros"
 
+class StandardItem():
+    """
+    Wrapper for the legacy Item class to handle daily quality and sell_in updates.
+
+    Utilises composition over inheritance to mutate pre-instantiated item
+    object in-place. This ensures we can extend behaviour safely without
+    modifying the locked base Item class.
+    """
+    def __init__(self, item):
+        self.item = item
+
+    def update(self):
+        if self.item.name != AGED_BRIE and self.item.name != BACKSTAGE_PASS:
+            if self.item.quality > 0:
+                if self.item.name != SULFURAS:
+                    self.item.quality = self.item.quality - 1
+        else:
+            if self.item.quality < 50:
+                self.item.quality = self.item.quality + 1
+                if self.item.name == BACKSTAGE_PASS:
+                    if self.item.sell_in < 11:
+                        if self.item.quality < 50:
+                            self.item.quality = self.item.quality + 1
+                    if self.item.sell_in < 6:
+                        if self.item.quality < 50:
+                            self.item.quality = self.item.quality + 1
+        if self.item.name != SULFURAS:
+            self.item.sell_in = self.item.sell_in - 1
+        if self.item.sell_in < 0:
+            if self.item.name != AGED_BRIE:
+                if self.item.name != BACKSTAGE_PASS:
+                    if self.item.quality > 0:
+                        if self.item.name != SULFURAS:
+                            self.item.quality = self.item.quality - 1
+                else:
+                    self.item.quality = self.item.quality - self.item.quality
+            else:
+                if self.item.quality < 50:
+                    self.item.quality = self.item.quality + 1
+
+
 class GildedRose(object):
 
     def __init__(self, items):
         self.items = items
 
+
     def update_quality(self):
         for item in self.items:
-            if item.name != AGED_BRIE and item.name != BACKSTAGE_PASS:
-                if item.quality > 0:
-                    if item.name != SULFURAS:
-                        item.quality = item.quality - 1
-            else:
-                if item.quality < 50:
-                    item.quality = item.quality + 1
-                    if item.name == BACKSTAGE_PASS:
-                        if item.sell_in < 11:
-                            if item.quality < 50:
-                                item.quality = item.quality + 1
-                        if item.sell_in < 6:
-                            if item.quality < 50:
-                                item.quality = item.quality + 1
-            if item.name != SULFURAS:
-                item.sell_in = item.sell_in - 1
-            if item.sell_in < 0:
-                if item.name != AGED_BRIE:
-                    if item.name != BACKSTAGE_PASS:
-                        if item.quality > 0:
-                            if item.name != SULFURAS:
-                                item.quality = item.quality - 1
-                    else:
-                        item.quality = item.quality - item.quality
-                else:
-                    if item.quality < 50:
-                        item.quality = item.quality + 1
+            wrapper = StandardItem(item)
+            wrapper.update()
 
 
 class Item:
