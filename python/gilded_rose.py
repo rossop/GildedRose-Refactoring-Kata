@@ -44,6 +44,27 @@ class StandardItem():
                     self.item.quality = self.item.quality + 1
 
 
+class AgedBrie(StandardItem):
+    """
+    """
+    def __init__(self, item):
+        super().__init__(item)
+
+    def update(self):
+        if self.item.quality < 50:
+            self.item.quality = self.item.quality + 1
+        self.item.sell_in = self.item.sell_in - 1
+        if self.item.sell_in < 0:
+            if self.item.quality < 50:
+                self.item.quality = self.item.quality + 1
+
+
+def create_item(item):
+    if item.name == AGED_BRIE:
+        return AgedBrie(item)
+    return StandardItem(item)
+
+
 class GildedRose(object):
 
     def __init__(self, items):
@@ -52,7 +73,7 @@ class GildedRose(object):
 
     def update_quality(self):
         for item in self.items:
-            wrapper = StandardItem(item)
+            wrapper = create_item(item)
             wrapper.update()
 
 
