@@ -59,9 +59,29 @@ class AgedBrie(StandardItem):
                 self.item.quality = self.item.quality + 1
 
 
+class BackstagePass(StandardItem):
+    def __init__(self, item):
+        super().__init__(item)
+
+    def update(self):
+        if self.item.quality < 50:
+            self.item.quality = self.item.quality + 1
+            if self.item.sell_in < 11:
+                if self.item.quality < 50:
+                    self.item.quality = self.item.quality + 1
+            if self.item.sell_in < 6:
+                if self.item.quality < 50:
+                    self.item.quality = self.item.quality + 1
+        self.item.sell_in = self.item.sell_in - 1
+        if self.item.sell_in < 0:
+            self.item.quality = self.item.quality - self.item.quality
+
+
 def create_item(item):
     if item.name == AGED_BRIE:
         return AgedBrie(item)
+    if item.name == BACKSTAGE_PASS:
+        return BackstagePass(item)
     return StandardItem(item)
 
 
