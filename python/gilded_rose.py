@@ -15,33 +15,12 @@ class StandardItem():
         self.item = item
 
     def update(self):
-        if self.item.name != AGED_BRIE and self.item.name != BACKSTAGE_PASS:
-            if self.item.quality > 0:
-                if self.item.name != SULFURAS:
-                    self.item.quality = self.item.quality - 1
-        else:
-            if self.item.quality < 50:
-                self.item.quality = self.item.quality + 1
-                if self.item.name == BACKSTAGE_PASS:
-                    if self.item.sell_in < 11:
-                        if self.item.quality < 50:
-                            self.item.quality = self.item.quality + 1
-                    if self.item.sell_in < 6:
-                        if self.item.quality < 50:
-                            self.item.quality = self.item.quality + 1
-        if self.item.name != SULFURAS:
-            self.item.sell_in = self.item.sell_in - 1
+        if self.item.quality > 0:
+            self.item.quality = self.item.quality - 1
+        self.item.sell_in = self.item.sell_in - 1
         if self.item.sell_in < 0:
-            if self.item.name != AGED_BRIE:
-                if self.item.name != BACKSTAGE_PASS:
-                    if self.item.quality > 0:
-                        if self.item.name != SULFURAS:
-                            self.item.quality = self.item.quality - 1
-                else:
-                    self.item.quality = self.item.quality - self.item.quality
-            else:
-                if self.item.quality < 50:
-                    self.item.quality = self.item.quality + 1
+            if self.item.quality > 0:
+                self.item.quality = self.item.quality - 1
 
 
 class AgedBrie(StandardItem):
