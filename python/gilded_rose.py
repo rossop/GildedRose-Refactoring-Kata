@@ -2,6 +2,7 @@
 AGED_BRIE : str = "Aged Brie"
 BACKSTAGE_PASS : str = "Backstage passes to a TAFKAL80ETC concert"
 SULFURAS : str = "Sulfuras, Hand of Ragnaros"
+CONJURED : str = "Conjured Mana Cake"
 
 class StandardItem():
     """
@@ -63,6 +64,24 @@ class Sulfuras(StandardItem):
     def update(self):
         pass
 
+
+class Conjured(StandardItem):
+    """
+    """
+    def __init__(self, item):
+        self.item = item
+
+    def update(self):
+        # 1. Initial degradation (twice as fast as normal)
+        self.item.quality = max(0, self.item.quality - 2)
+
+        # 2. Decrement sell_in
+        self.item.sell_in = self.item.sell_in - 1
+
+        # 3. Post-expiration degradation (twice as fast as normal)
+        if self.item.sell_in < 0:
+            self.item.quality = max(0, self.item.quality - 2)
+
 def create_item(item):
     if item.name == AGED_BRIE:
         return AgedBrie(item)
@@ -70,6 +89,8 @@ def create_item(item):
         return BackstagePass(item)
     if item.name == SULFURAS:
         return Sulfuras(item)
+    if item.name == CONJURED:
+        return Conjured(item)
     return StandardItem(item)
 
 
