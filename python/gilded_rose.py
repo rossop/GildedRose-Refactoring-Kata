@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Protocol
+from typing import Protocol
 
 
 AGED_BRIE : str = "Aged Brie"
@@ -41,6 +41,17 @@ def decrease_quality(item: Item, rules: Rules, amount: int = 1) -> None:
 
 # --- Concrete updaters ---
 
+class AgedBrieUpdater:
+    def __init__(self, rules:Rules):
+        self.rules = rules
+
+    def update(self, item: Item) -> None:
+        increase_quality(item, self.rules, 1)
+        item.sell_in -= 1
+        if item.sell_in < 0:
+            increase_quality(item, self.rules, 1)
+
+
 class SulfurasUpdater:
     """Legendary item: never changes."""
     def update(self, item: Item) -> None:
@@ -66,21 +77,6 @@ class StandardItem():
         if self.item.sell_in < 0:
             if self.item.quality > 0:
                 self.item.quality = self.item.quality - 1
-
-
-class AgedBrie(StandardItem):
-    """
-    """
-    def __init__(self, item):
-        super().__init__(item)
-
-    def update(self):
-        if self.item.quality < 50:
-            self.item.quality = self.item.quality + 1
-        self.item.sell_in = self.item.sell_in - 1
-        if self.item.sell_in < 0:
-            if self.item.quality < 50:
-                self.item.quality = self.item.quality + 1
 
 
 class BackstagePass(StandardItem):
@@ -119,8 +115,6 @@ class Conjured(StandardItem):
             self.item.quality = max(0, self.item.quality - 2)
 
 def create_item(item):
-    if item.name == AGED_BRIE:
-        return AgedBrie(item)
     if item.name == BACKSTAGE_PASS:
         return BackstagePass(item)
     if item.name == CONJURED:
@@ -133,8 +127,9 @@ class GildedRose(object):
     def __init__(self, items):
         self.items = items
         self._rules = Rules()
-        self._dispatch: Dict[str, ItemUpdater] = {
+        self._dispatch: dict[str, ItemUpdater] = {
             SULFURAS: SulfurasUpdater(),
+            AGED_BRIE: AgedBrieUpdater(self._rules),
         }
 
 
@@ -142,6 +137,9 @@ class GildedRose(object):
         for item in self.items:
             if item.name == SULFURAS:
                 updater = self._dispatch[SULFURAS]
+                updater.update(item)
+            elif item.name == AGED_BRIE:
+                updater = self._dispatch[AGED_BRIE]
                 updater.update(item)
             else:
                 wrapper = create_item(item)
