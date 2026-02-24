@@ -1,8 +1,26 @@
 # -*- coding: utf-8 -*-
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict, List, Protocol
+
+
 AGED_BRIE : str = "Aged Brie"
 BACKSTAGE_PASS : str = "Backstage passes to a TAFKAL80ETC concert"
 SULFURAS : str = "Sulfuras, Hand of Ragnaros"
 CONJURED : str = "Conjured Mana Cake"
+
+
+class ItemUpdater(Protocol):
+    def update(self, item: Item) -> None:
+        ...
+
+
+@dataclass(frozen=True)
+class Rules:
+    max_quality: int = 50
+    min_quality: int = 0
+
 
 class StandardItem():
     """
