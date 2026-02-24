@@ -22,6 +22,23 @@ class Rules:
     min_quality: int = 0
 
 
+def clamp_quality(item: Item, rules: Rules) -> None:
+    if item.quality < rules.min_quality:
+        item.quality = rules.min_quality
+    elif item.quality > rules.max_quality:
+        item.quality = rules.max_quality
+
+
+def increase_quality(item: Item, rules: Rules, amount: int = 1) -> None:
+    item.quality += amount
+    clamp_quality(item, rules)
+
+
+def decrease_quality(item: Item, rules: Rules, amount: int = 1) -> None:
+    item.quality -= amount
+    clamp_quality(item, rules)
+
+
 class StandardItem():
     """
     Wrapper for the legacy Item class to handle daily quality and sell_in updates.
