@@ -139,3 +139,26 @@ def test_backstage_pass_updates_quality_and_sell_in(
 
     assert item.sell_in == expected_sell_in
     assert item.quality == expected_quality
+
+
+from gilded_rose import SulfurasUpdater
+
+
+@pytest.mark.parametrize(
+    "sell_in, quality",
+    [
+        (10, 20),
+        (0, 50),
+        (-1, 80),
+        (1, 0),
+    ],
+)
+def test_sulfuras_updates_quality_and_sell_in(sell_in, quality):
+    """Legendary item: sell_in and quality never change."""
+    item = Item("Sulfuras, Hand of Ragnaros", sell_in, quality)
+    updater = SulfurasUpdater()
+
+    updater.update(item)
+
+    assert item.sell_in == sell_in
+    assert item.quality == quality
