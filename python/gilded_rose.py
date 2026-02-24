@@ -101,14 +101,6 @@ class BackstagePass(StandardItem):
             self.item.quality = self.item.quality - self.item.quality
 
 
-class Sulfuras(StandardItem):
-    def __init__(self, item):
-        super().__init__(item)
-
-    def update(self):
-        pass
-
-
 class Conjured(StandardItem):
     """
     """
@@ -131,8 +123,6 @@ def create_item(item):
         return AgedBrie(item)
     if item.name == BACKSTAGE_PASS:
         return BackstagePass(item)
-    if item.name == SULFURAS:
-        return Sulfuras(item)
     if item.name == CONJURED:
         return Conjured(item)
     return StandardItem(item)
@@ -142,12 +132,20 @@ class GildedRose(object):
 
     def __init__(self, items):
         self.items = items
+        self._rules = Rules()
+        self._dispatch: Dict[str, ItemUpdater] = {
+            SULFURAS: SulfurasUpdater(),
+        }
 
 
     def update_quality(self):
         for item in self.items:
-            wrapper = create_item(item)
-            wrapper.update()
+            if item.name == SULFURAS:
+                updater = self._dispatch[SULFURAS]
+                updater.update(item)
+            else:
+                wrapper = create_item(item)
+                wrapper.update()
 
 
 class Item:
