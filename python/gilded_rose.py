@@ -52,6 +52,25 @@ class AgedBrieUpdater:
             increase_quality(item, self.rules, 1)
 
 
+class BackstagePassUpdater:
+   def __init__(self, rules: Rules):
+       self.rules = rules
+
+   def update(self, item: Item) -> None:
+       # Increase quality as concert approaches
+       increase_quality(item, self.rules, 1)
+       if item.sell_in < 11:
+           increase_quality(item, self.rules, 1)
+       if item.sell_in < 6:
+           increase_quality(item, self.rules, 1)
+
+       item.sell_in -= 1
+
+       # After the concert, quality drops to 0
+       if item.sell_in < 0:
+           item.quality = 0
+
+
 class SulfurasUpdater:
     """Legendary item: never changes."""
     def update(self, item: Item) -> None:
@@ -79,24 +98,6 @@ class StandardItem():
                 self.item.quality = self.item.quality - 1
 
 
-class BackstagePass(StandardItem):
-    def __init__(self, item):
-        super().__init__(item)
-
-    def update(self):
-        if self.item.quality < 50:
-            self.item.quality = self.item.quality + 1
-            if self.item.sell_in < 11:
-                if self.item.quality < 50:
-                    self.item.quality = self.item.quality + 1
-            if self.item.sell_in < 6:
-                if self.item.quality < 50:
-                    self.item.quality = self.item.quality + 1
-        self.item.sell_in = self.item.sell_in - 1
-        if self.item.sell_in < 0:
-            self.item.quality = self.item.quality - self.item.quality
-
-
 class Conjured(StandardItem):
     """
     """
@@ -115,8 +116,6 @@ class Conjured(StandardItem):
             self.item.quality = max(0, self.item.quality - 2)
 
 def create_item(item):
-    if item.name == BACKSTAGE_PASS:
-        return BackstagePass(item)
     if item.name == CONJURED:
         return Conjured(item)
     return StandardItem(item)
@@ -130,6 +129,7 @@ class GildedRose(object):
         self._dispatch: dict[str, ItemUpdater] = {
             SULFURAS: SulfurasUpdater(),
             AGED_BRIE: AgedBrieUpdater(self._rules),
+            BACKSTAGE_PASS: BackstagePassUpdater(self._rules),
         }
 
 
@@ -140,6 +140,9 @@ class GildedRose(object):
                 updater.update(item)
             elif item.name == AGED_BRIE:
                 updater = self._dispatch[AGED_BRIE]
+                updater.update(item)
+            elif item.name == BACKSTAGE_PASS:
+                updater = self._dispatch[BACKSTAGE_PASS]
                 updater.update(item)
             else:
                 wrapper = create_item(item)
