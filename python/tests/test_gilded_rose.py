@@ -56,3 +56,33 @@ def test_aged_brie_updates_quality_and_sell_in(
     assert item.sell_in == expected_sell_in
     assert item.quality == expected_quality
 
+
+from gilded_rose import NormalUpdater # Import NormalUpdater
+
+@pytest.mark.parametrize(
+    "initial_sell_in, initial_quality, expected_sell_in, expected_quality",
+    [
+        # Normal degradation
+        (10, 20, 9, 19),
+        (5, 5, 4, 4),
+        # Degradation after sell_in date (twice as fast)
+        (0, 20, -1, 18),
+        (-1, 10, -2, 8),
+        # Quality never negative
+        (5, 0, 4, 0),
+        (0, 1, -1, 0), # Was 1, decreases by 2, clamped to 0
+        (0, 0, -1, 0),
+    ]
+)
+def test_normal_item_updates_quality_and_sell_in(
+    initial_sell_in, initial_quality, expected_sell_in, expected_quality, default_rules
+):
+    item = Item("Normal Item", initial_sell_in, initial_quality)
+    updater = NormalUpdater(default_rules)
+
+    updater.update(item)
+
+    assert item.sell_in == expected_sell_in
+    assert item.quality == expected_quality
+
+
