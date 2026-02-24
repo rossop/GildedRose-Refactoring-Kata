@@ -86,3 +86,49 @@ def test_normal_item_updates_quality_and_sell_in(
     assert item.quality == expected_quality
 
 
+from gilded_rose import BackstagePassUpdater # Import BackstagePassUpdater
+
+@pytest.mark.parametrize(
+    "initial_sell_in, initial_quality, expected_sell_in, expected_quality",
+    [
+        # Quality increases by 1 normally
+        (15, 20, 14, 21),
+        (11, 20, 10, 21), # Boundary: 11 days left
+
+        # Quality increases by 2 when sell_in is 10 days or less
+        (10, 20, 9, 22),
+        (6, 20, 5, 22),   # Boundary: 6 days left
+
+        # Quality increases by 3 when sell_in is 5 days or less
+        (5, 20, 4, 23),
+        (1, 20, 0, 23),   # Boundary: 1 day left
+
+        # Quality drops to 0 after concert (sell_in < 0)
+        (0, 20, -1, 0),
+        (-1, 20, -2, 0),
+
+        # Quality never goes above 50 (normal increase)
+        (15, 50, 14, 50),
+        (15, 49, 14, 50),
+
+        # Quality never goes above 50 (increase by 2)
+        (10, 49, 9, 50),
+        (10, 48, 9, 50),
+        (6, 49, 5, 50),
+
+        # Quality never goes above 50 (increase by 3)
+        (5, 49, 4, 50),
+        (5, 48, 4, 50),
+        (5, 47, 4, 50),
+    ]
+)
+def test_backstage_pass_updates_quality_and_sell_in(
+    initial_sell_in, initial_quality, expected_sell_in, expected_quality, default_rules
+):
+    item = Item("Backstage passes to a TAFKAL80ETC concert", initial_sell_in, initial_quality)
+    updater = BackstagePassUpdater(default_rules)
+
+    updater.update(item)
+
+    assert item.sell_in == expected_sell_in
+    assert item.quality == expected_quality
