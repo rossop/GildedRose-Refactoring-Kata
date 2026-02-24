@@ -78,6 +78,17 @@ class SulfurasUpdater:
         return
 
 
+class ConjuredUpdater:
+    def __init__(self, rules: Rules):
+        self.rules = rules
+
+    def update(self, item: Item) -> None:
+        decrease_quality(item, self.rules, 2)
+        item.sell_in -= 1
+        if item.sell_in < 0:
+            decrease_quality(item, self.rules, 2)
+
+
 class StandardItem():
     """
     Wrapper for the legacy Item class to handle daily quality and sell_in updates.
@@ -98,26 +109,7 @@ class StandardItem():
                 self.item.quality = self.item.quality - 1
 
 
-class Conjured(StandardItem):
-    """
-    """
-    def __init__(self, item):
-        self.item = item
-
-    def update(self):
-        # 1. Initial degradation (twice as fast as normal)
-        self.item.quality = max(0, self.item.quality - 2)
-
-        # 2. Decrement sell_in
-        self.item.sell_in = self.item.sell_in - 1
-
-        # 3. Post-expiration degradation (twice as fast as normal)
-        if self.item.sell_in < 0:
-            self.item.quality = max(0, self.item.quality - 2)
-
 def create_item(item):
-    if item.name == CONJURED:
-        return Conjured(item)
     return StandardItem(item)
 
 
@@ -130,6 +122,7 @@ class GildedRose(object):
             SULFURAS: SulfurasUpdater(),
             AGED_BRIE: AgedBrieUpdater(self._rules),
             BACKSTAGE_PASS: BackstagePassUpdater(self._rules),
+            CONJURED: ConjuredUpdater(self._rules),
         }
 
 
@@ -143,6 +136,9 @@ class GildedRose(object):
                 updater.update(item)
             elif item.name == BACKSTAGE_PASS:
                 updater = self._dispatch[BACKSTAGE_PASS]
+                updater.update(item)
+            elif item.name == CONJURED:
+                updater = self._dispatch[CONJURED]
                 updater.update(item)
             else:
                 wrapper = create_item(item)
