@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-import unittest
 import pytest
 
 from gilded_rose import Item, GildedRose, CONJURED
@@ -20,13 +19,40 @@ def test_conjured_item_degradation(sell_in, initial_quality, expected_sell_in, e
     assert items[0].quality == expected_quality
 
 
-class GildedRoseTest(unittest.TestCase):
-    def test_foo(self):
-        items = [Item("foo", 0, 0)]
-        gilded_rose = GildedRose(items)
-        gilded_rose.update_quality()
-        self.assertEqual("foo", items[0].name)
+def test_foo():
+    items = [Item("foo", 0, 0)]
+    gilded_rose = GildedRose(items)
+    gilded_rose.update_quality()
+    assert "foo" == items[0].name
 
 
-if __name__ == '__main__':
-    unittest.main()
+from gilded_rose import AgedBrieUpdater # Import AgedBrieUpdater
+
+
+@pytest.mark.parametrize(
+    "initial_sell_in, initial_quality, expected_sell_in, expected_quality",
+    [
+        # Aged Brie increases quality by 1 normally
+        (10, 20, 9, 21),
+        (2, 0, 1, 1),
+        # Quality increases by 2 after sell_in date
+        (0, 20, -1, 22),
+        (-1, 20, -2, 22),
+        # Quality never goes above 50
+        (10, 49, 9, 50),
+        (0, 49, -1, 50), # Max quality even with double increase
+        (10, 50, 9, 50),
+        (0, 50, -1, 50),
+    ]
+)
+def test_aged_brie_updates_quality_and_sell_in(
+    initial_sell_in, initial_quality, expected_sell_in, expected_quality, default_rules
+):
+    item = Item("Aged Brie", initial_sell_in, initial_quality)
+    updater = AgedBrieUpdater(default_rules)
+
+    updater.update(item)
+
+    assert item.sell_in == expected_sell_in
+    assert item.quality == expected_quality
+
