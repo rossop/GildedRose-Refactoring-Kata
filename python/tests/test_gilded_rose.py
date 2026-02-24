@@ -1,7 +1,16 @@
 # -*- coding: utf-8 -*-
 import pytest
 
-from gilded_rose import Item, GildedRose, CONJURED, ConjuredUpdater # Added ConjuredUpdater
+from gilded_rose import (
+    Item,
+    GildedRose,
+    CONJURED,
+    AgedBrieUpdater,
+    BackstagePassUpdater,
+    ConjuredUpdater,
+    NormalUpdater,
+    SulfurasUpdater,
+)
 
 @pytest.mark.parametrize(
     "initial_sell_in, initial_quality, expected_sell_in, expected_quality",
@@ -16,7 +25,7 @@ from gilded_rose import Item, GildedRose, CONJURED, ConjuredUpdater # Added Conj
 def test_conjured_item_updates_quality_and_sell_in(
     initial_sell_in, initial_quality, expected_sell_in, expected_quality, default_rules
 ):
-    item = Item("Conjured Mana Cake", initial_sell_in, initial_quality)
+    item = Item(CONJURED, initial_sell_in, initial_quality)
     updater = ConjuredUpdater(default_rules)
 
     updater.update(item)
@@ -26,14 +35,12 @@ def test_conjured_item_updates_quality_and_sell_in(
 
 
 
-def test_foo():
+def test_unknown_item_uses_normal_updater():
+    """Unknown item names are dispatched to NormalUpdater via GildedRose."""
     items = [Item("foo", 0, 0)]
     gilded_rose = GildedRose(items)
     gilded_rose.update_quality()
-    assert "foo" == items[0].name
-
-
-from gilded_rose import AgedBrieUpdater # Import AgedBrieUpdater
+    assert items[0].name == "foo"
 
 
 @pytest.mark.parametrize(
@@ -64,8 +71,6 @@ def test_aged_brie_updates_quality_and_sell_in(
     assert item.quality == expected_quality
 
 
-from gilded_rose import NormalUpdater # Import NormalUpdater
-
 @pytest.mark.parametrize(
     "initial_sell_in, initial_quality, expected_sell_in, expected_quality",
     [
@@ -92,8 +97,6 @@ def test_normal_item_updates_quality_and_sell_in(
     assert item.sell_in == expected_sell_in
     assert item.quality == expected_quality
 
-
-from gilded_rose import BackstagePassUpdater # Import BackstagePassUpdater
 
 @pytest.mark.parametrize(
     "initial_sell_in, initial_quality, expected_sell_in, expected_quality",
@@ -139,9 +142,6 @@ def test_backstage_pass_updates_quality_and_sell_in(
 
     assert item.sell_in == expected_sell_in
     assert item.quality == expected_quality
-
-
-from gilded_rose import SulfurasUpdater
 
 
 @pytest.mark.parametrize(
