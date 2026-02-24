@@ -89,28 +89,15 @@ class ConjuredUpdater:
             decrease_quality(item, self.rules, 2)
 
 
-class StandardItem():
-    """
-    Wrapper for the legacy Item class to handle daily quality and sell_in updates.
+class NormalUpdater:
+    def __init__(self, rules: Rules):
+        self.rules = rules
 
-    Utilises composition over inheritance to mutate pre-instantiated item
-    object in-place. This ensures we can extend behaviour safely without
-    modifying the locked base Item class.
-    """
-    def __init__(self, item):
-        self.item = item
-
-    def update(self):
-        if self.item.quality > 0:
-            self.item.quality = self.item.quality - 1
-        self.item.sell_in = self.item.sell_in - 1
-        if self.item.sell_in < 0:
-            if self.item.quality > 0:
-                self.item.quality = self.item.quality - 1
-
-
-def create_item(item):
-    return StandardItem(item)
+    def update(self, item: Item) -> None:
+        decrease_quality(item, self.rules, 1)
+        item.sell_in -= 1
+        if item.sell_in < 0:
+            decrease_quality(item, self.rules, 1)
 
 
 class GildedRose(object):
@@ -118,6 +105,7 @@ class GildedRose(object):
     def __init__(self, items):
         self.items = items
         self._rules = Rules()
+        self._default: ItemUpdater = NormalUpdater(self._rules)
         self._dispatch: dict[str, ItemUpdater] = {
             SULFURAS: SulfurasUpdater(),
             AGED_BRIE: AgedBrieUpdater(self._rules),
@@ -128,21 +116,8 @@ class GildedRose(object):
 
     def update_quality(self):
         for item in self.items:
-            if item.name == SULFURAS:
-                updater = self._dispatch[SULFURAS]
-                updater.update(item)
-            elif item.name == AGED_BRIE:
-                updater = self._dispatch[AGED_BRIE]
-                updater.update(item)
-            elif item.name == BACKSTAGE_PASS:
-                updater = self._dispatch[BACKSTAGE_PASS]
-                updater.update(item)
-            elif item.name == CONJURED:
-                updater = self._dispatch[CONJURED]
-                updater.update(item)
-            else:
-                wrapper = create_item(item)
-                wrapper.update()
+            updater = self._dispatch.get(item.name, self._default)
+            updater.update(item)
 
 
 class Item:
