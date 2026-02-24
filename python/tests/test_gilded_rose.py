@@ -2,9 +2,12 @@
 import pytest
 
 from gilded_rose import (
+    AGED_BRIE,
+    BACKSTAGE_PASS,
+    CONJURED,
+    SULFURAS,
     Item,
     GildedRose,
-    CONJURED,
     AgedBrieUpdater,
     BackstagePassUpdater,
     ConjuredUpdater,
@@ -62,7 +65,7 @@ def test_unknown_item_uses_normal_updater():
 def test_aged_brie_updates_quality_and_sell_in(
     initial_sell_in, initial_quality, expected_sell_in, expected_quality, default_rules
 ):
-    item = Item("Aged Brie", initial_sell_in, initial_quality)
+    item = Item(AGED_BRIE, initial_sell_in, initial_quality)
     updater = AgedBrieUpdater(default_rules)
 
     updater.update(item)
@@ -135,7 +138,7 @@ def test_normal_item_updates_quality_and_sell_in(
 def test_backstage_pass_updates_quality_and_sell_in(
     initial_sell_in, initial_quality, expected_sell_in, expected_quality, default_rules
 ):
-    item = Item("Backstage passes to a TAFKAL80ETC concert", initial_sell_in, initial_quality)
+    item = Item(BACKSTAGE_PASS, initial_sell_in, initial_quality)
     updater = BackstagePassUpdater(default_rules)
 
     updater.update(item)
@@ -155,7 +158,7 @@ def test_backstage_pass_updates_quality_and_sell_in(
 )
 def test_sulfuras_updates_quality_and_sell_in(sell_in, quality):
     """Legendary item: sell_in and quality never change."""
-    item = Item("Sulfuras, Hand of Ragnaros", sell_in, quality)
+    item = Item(SULFURAS, sell_in, quality)
     updater = SulfurasUpdater()
 
     updater.update(item)
