@@ -39,6 +39,15 @@ def decrease_quality(item: Item, rules: Rules, amount: int = 1) -> None:
     clamp_quality(item, rules)
 
 
+# --- Concrete updaters ---
+
+class SulfurasUpdater:
+    """Legendary item: never changes."""
+    def update(self, item: Item) -> None:
+        # sell_in and quality remain unchanged
+        return
+
+
 class StandardItem():
     """
     Wrapper for the legacy Item class to handle daily quality and sell_in updates.
